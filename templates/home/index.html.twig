@@ -1,0 +1,249 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inicio - CineLibros{% endblock %}
+
+{% block body %}
+<!-- Hero Section -->
+<div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#131a31] to-slate-900 border border-gray-800 p-8 sm:p-12 mb-12 shadow-2xl">
+    <div class="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 -mb-12 -ml-12 w-96 h-96 bg-rose-600/10 rounded-full blur-3xl"></div>
+
+    <div class="relative max-w-2xl">
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20 uppercase tracking-wider">
+            Tu Catálogo Personal
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white mt-4 leading-tight">
+            Organiza tus <span class="bg-gradient-to-r from-amber-400 to-rose-500 bg-clip-text text-transparent">Películas</span> y <span class="bg-gradient-to-r from-rose-500 to-indigo-400 bg-clip-text text-transparent">Libros</span> favoritos
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-gray-400 leading-relaxed">
+            Busca entre millones de títulos, consulta sinopsis, portadas e información en tiempo real, y guárdalos en tu biblioteca personal para realizar un seguimiento de tus lecturas y reproducciones.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-4">
+            <a href="{{ path('app_search') }}" class="px-6 py-3 rounded-xl font-bold bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg shadow-amber-500/20 hover:scale-[1.02] active:scale-[0.98] transition-transform duration-200">
+                <i class="fa-solid fa-magnifying-glass mr-2"></i>Comenzar Búsqueda
+            </a>
+            <a href="{{ path('app_library') }}" class="px-6 py-3 rounded-xl font-bold bg-gray-800 hover:bg-gray-700/80 text-white border border-gray-700 transition-colors">
+                <i class="fa-solid fa-bookmark mr-2"></i>Ver Mi Biblioteca
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Section -->
+<div class="mb-12">
+    <h2 class="text-xl font-bold mb-6 text-white flex items-center">
+        <span class="w-1.5 h-6 bg-amber-500 rounded-full mr-2"></span>Estadísticas Generales
+    </h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Stat Item 1 -->
+        <div class="bg-gray-900/40 border border-gray-800 p-5 rounded-2xl flex items-center space-x-4 shadow-md">
+            <div class="p-3 bg-amber-500/10 text-amber-500 rounded-xl">
+                <i class="fa-solid fa-folder-open text-xl"></i>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Total Elementos</p>
+                <h3 class="text-2xl font-black mt-0.5 text-white">{{ total_items }}</h3>
+            </div>
+        </div>
+        <!-- Stat Item 2 -->
+        <div class="bg-gray-900/40 border border-gray-800 p-5 rounded-2xl flex items-center space-x-4 shadow-md">
+            <div class="p-3 bg-cyan-500/10 text-cyan-500 rounded-xl">
+                <i class="fa-solid fa-clapperboard text-xl"></i>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Películas</p>
+                <h3 class="text-2xl font-black mt-0.5 text-white">{{ total_movies }}</h3>
+            </div>
+        </div>
+        <!-- Stat Item 3 -->
+        <div class="bg-gray-900/40 border border-gray-800 p-5 rounded-2xl flex items-center space-x-4 shadow-md">
+            <div class="p-3 bg-emerald-500/10 text-emerald-500 rounded-xl">
+                <i class="fa-solid fa-book text-xl"></i>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Libros</p>
+                <h3 class="text-2xl font-black mt-0.5 text-white">{{ total_books }}</h3>
+            </div>
+        </div>
+        <!-- Stat Item 4 -->
+        <div class="bg-gray-900/40 border border-gray-800 p-5 rounded-2xl flex items-center space-x-4 shadow-md">
+            <div class="p-3 bg-[#a855f7]/10 text-[#a855f7] rounded-xl">
+                <i class="fa-solid fa-circle-check text-xl"></i>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Completados</p>
+                <h3 class="text-2xl font-black mt-0.5 text-white">{{ completed_count }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Library Feed and Featured -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Left column: Recent library saves (2/3 width on wide screen) -->
+    <div class="lg:col-span-2">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-bold text-white flex items-center">
+                <span class="w-1.5 h-6 bg-rose-500 rounded-full mr-2"></span>Agregados Recientemente
+            </h2>
+            <a href="{{ path('app_library') }}" class="text-sm font-semibold text-amber-500 hover:text-amber-400 transition-colors">
+                Ver todo <i class="fa-solid fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+
+        {% if recent_saved is empty %}
+            <div class="border border-dashed border-gray-800 rounded-2xl p-8 text-center text-gray-500">
+                <div class="h-12 w-12 rounded-full bg-gray-900 flex items-center justify-center mx-auto mb-4 border border-gray-800">
+                    <i class="fa-solid fa-folder text-lg"></i>
+                </div>
+                <p class="font-medium text-gray-400">Tu biblioteca está vacía.</p>
+                <p class="text-sm mt-1 text-gray-500">Comienza a buscar películas o libros para guardarlos aquí.</p>
+                <a href="{{ path('app_search') }}" class="mt-4 inline-block px-4 py-2 bg-gray-800 text-white rounded-lg text-sm font-semibold hover:bg-gray-700 transition-colors">
+                    Buscar ahora
+                </a>
+            </div>
+        {% else %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {% for item in recent_saved %}
+                    <div class="bg-[#111625] border border-gray-800 hover:border-gray-700/80 rounded-2xl overflow-hidden flex shadow-lg hover:shadow-xl transition-all group">
+                        <!-- Left image -->
+                        <div class="w-24 sm:w-28 flex-shrink-0 bg-slate-900 relative">
+                            {% if item.imageUrl %}
+                                <img src="{{ item.imageUrl }}" alt="{{ item.title }}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            {% else %}
+                                <div class="h-full w-full flex items-center justify-center text-gray-700">
+                                    <i class="fa-solid {% if item.type == 'movie' %}fa-film{% else %}fa-book-open{% endif %} text-3xl"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider shadow-md
+                                {% if item.type == 'movie' %}bg-cyan-500 text-white{% else %}bg-emerald-500 text-white{% endif %}">
+                                {% if item.type == 'movie' %}Cine{% else %}Libro{% endif %}
+                            </span>
+                        </div>
+                        <!-- Right content -->
+                        <div class="p-4 flex flex-col justify-between flex-grow min-w-0">
+                            <div>
+                                <h3 class="font-bold text-white text-sm truncate mb-1" title="{{ item.title }}">{{ item.title }}</h3>
+                                <p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-2">{{ item.description }}</p>
+                            </div>
+                            
+                            <div class="flex items-center justify-between mt-2 pt-2 border-t border-gray-800/80">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold
+                                    {% if item.status == 'completed' %}
+                                        bg-emerald-500/10 text-emerald-400 border border-emerald-500/20
+                                    {% elseif item.status == 'in_progress' %}
+                                        bg-[#a855f7]/10 text-[#a855f7] border border-[#a855f7]/20
+                                    {% else %}
+                                        bg-gray-800 text-gray-400 border border-gray-700
+                                    {% endif %}">
+                                    {% if item.status == 'completed' %}
+                                        Completado
+                                    {% elseif item.status == 'in_progress' %}
+                                        {% if item.type == 'movie' %}Viendo{% else %}Leyendo{% endif %}
+                                    {% else %}
+                                        Pendiente
+                                    {% endif %}
+                                </span>
+                                
+                                <div class="flex items-center text-amber-400 text-xs">
+                                    {% if item.rating %}
+                                        {% for i in 1..5 %}
+                                            <i class="fa-{% if i <= item.rating %}solid{% else %}regular{% endif %} fa-star"></i>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="text-gray-600">Sin nota</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right column: Dynamic Suggestions / Recommendations (1/3 width) -->
+    <div>
+        <h2 class="text-xl font-bold mb-6 text-white flex items-center">
+            <span class="w-1.5 h-6 bg-indigo-500 rounded-full mr-2"></span>Recomendaciones
+        </h2>
+        
+        <div class="space-y-4">
+            <!-- Featured Movie -->
+            {% if featured_movies is not empty %}
+                {% set featured_movie = featured_movies[0] %}
+                <div class="bg-[#111625] border border-gray-800 rounded-2xl overflow-hidden shadow-lg p-4 group">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs text-cyan-400 font-semibold"><i class="fa-solid fa-video mr-1"></i>Película Destacada</span>
+                        <span class="text-xs text-amber-500"><i class="fa-solid fa-star mr-1"></i>{{ featured_movie.rating ?? '8.5' }}</span>
+                    </div>
+                    <div class="flex space-x-3">
+                        <div class="w-16 h-24 rounded-lg bg-gray-900 overflow-hidden flex-shrink-0">
+                            {% if featured_movie.imageUrl %}
+                                <img src="{{ featured_movie.imageUrl }}" alt="{{ featured_movie.title }}" class="h-full w-full object-cover">
+                            {% else %}
+                                <div class="h-full w-full flex items-center justify-center text-gray-700 bg-slate-900">
+                                    <i class="fa-solid fa-film"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-sm text-white truncate">{{ featured_movie.title }}</h4>
+                            <p class="text-xs text-gray-400 mt-1 line-clamp-3 leading-relaxed">{{ featured_movie.description }}</p>
+                        </div>
+                    </div>
+                    <form action="{{ path('app_library_add') }}" method="POST" class="mt-4">
+                        <input type="hidden" name="apiId" value="{{ featured_movie.id }}">
+                        <input type="hidden" name="type" value="movie">
+                        <input type="hidden" name="title" value="{{ featured_movie.title }}">
+                        <input type="hidden" name="description" value="{{ featured_movie.description }}">
+                        <input type="hidden" name="imageUrl" value="{{ featured_movie.imageUrl }}">
+                        <button type="submit" class="w-full py-2 bg-gray-800 hover:bg-gray-700/80 text-white text-xs font-bold rounded-lg border border-gray-700 transition-colors flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-plus text-[10px]"></i><span>Guardar en Biblioteca</span>
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <!-- Featured Book -->
+            {% if featured_books is not empty %}
+                {% set featured_book = featured_books[0] %}
+                <div class="bg-[#111625] border border-gray-800 rounded-2xl overflow-hidden shadow-lg p-4 group">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs text-emerald-400 font-semibold"><i class="fa-solid fa-book-open mr-1"></i>Libro Destacado</span>
+                        <span class="text-xs text-gray-400 font-medium truncate max-w-[130px]">{{ featured_book.authors }}</span>
+                    </div>
+                    <div class="flex space-x-3">
+                        <div class="w-16 h-24 rounded-lg bg-gray-900 overflow-hidden flex-shrink-0">
+                            {% if featured_book.imageUrl %}
+                                <img src="{{ featured_book.imageUrl }}" alt="{{ featured_book.title }}" class="h-full w-full object-cover">
+                            {% else %}
+                                <div class="h-full w-full flex items-center justify-center text-gray-700 bg-slate-900">
+                                    <i class="fa-solid fa-book"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-sm text-white truncate">{{ featured_book.title }}</h4>
+                            <p class="text-xs text-gray-400 mt-1 line-clamp-3 leading-relaxed">{{ featured_book.description }}</p>
+                        </div>
+                    </div>
+                    <form action="{{ path('app_library_add') }}" method="POST" class="mt-4">
+                        <input type="hidden" name="apiId" value="{{ featured_book.id }}">
+                        <input type="hidden" name="type" value="book">
+                        <input type="hidden" name="title" value="{{ featured_book.title }}">
+                        <input type="hidden" name="description" value="{{ featured_book.description }}">
+                        <input type="hidden" name="imageUrl" value="{{ featured_book.imageUrl }}">
+                        <button type="submit" class="w-full py-2 bg-gray-800 hover:bg-gray-700/80 text-white text-xs font-bold rounded-lg border border-gray-700 transition-colors flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-plus text-[10px]"></i><span>Guardar en Biblioteca</span>
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

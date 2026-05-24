@@ -1,0 +1,202 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Buscar - CineLibros{% endblock %}
+
+{% block body %}
+<!-- Search Header -->
+<div class="mb-10 text-center max-w-2xl mx-auto">
+    <h1 class="text-3xl font-extrabold text-white tracking-tight">Encuentra Películas y Libros</h1>
+    <p class="text-sm text-gray-400 mt-2">
+        Busca títulos para ver sus detalles e incorporarlos a tu biblioteca personal de seguimiento.
+    </p>
+</div>
+
+<!-- Search Bar & Filters Form -->
+<form action="{{ path('app_search') }}" method="GET" class="max-w-3xl mx-auto mb-12">
+    <!-- Input group -->
+    <div class="relative flex items-center mb-6">
+        <span class="absolute left-4 text-gray-500 text-lg">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </span>
+        <input type="text" name="q" value="{{ query }}" placeholder="Escribe el nombre de una película, serie o libro..." required
+            class="w-full bg-[#111625] border border-gray-800 text-white rounded-2xl pl-12 pr-28 py-4 focus:outline-none focus:border-amber-500 transition-colors shadow-lg">
+        
+        <button type="submit" class="absolute right-2 px-5 py-2.5 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-600 text-white font-bold hover:opacity-90 active:scale-[0.98] transition-all text-sm shadow-md cursor-pointer">
+            Buscar
+        </button>
+    </div>
+
+    <!-- Filter Tabs -->
+    <input type="hidden" name="type" id="search-type" value="{{ type }}">
+    
+    <div class="flex items-center justify-center space-x-2 border-b border-gray-900 pb-4">
+        <button type="button" onclick="setSearchType('all')" id="tab-all"
+            class="px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all border cursor-pointer
+            {% if type == 'all' %}bg-amber-500/10 border-amber-500/30 text-amber-500{% else %}bg-transparent border-transparent text-gray-400 hover:text-white{% endif %}">
+            <i class="fa-solid fa-list mr-1"></i> Todo
+        </button>
+        <button type="button" onclick="setSearchType('movie')" id="tab-movie"
+            class="px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all border cursor-pointer
+            {% if type == 'movie' %}bg-cyan-500/10 border-cyan-500/30 text-cyan-400{% else %}bg-transparent border-transparent text-gray-400 hover:text-white{% endif %}">
+            <i class="fa-solid fa-clapperboard mr-1"></i> Películas
+        </button>
+        <button type="button" onclick="setSearchType('book')" id="tab-book"
+            class="px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all border cursor-pointer
+            {% if type == 'book' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-400{% else %}bg-transparent border-transparent text-gray-400 hover:text-white{% endif %}">
+            <i class="fa-solid fa-book mr-1"></i> Libros
+        </button>
+    </div>
+</form>
+
+<!-- Search Results -->
+{% if query is not empty %}
+    
+    <!-- Movie Results -->
+    {% if type == 'all' or type == 'movie' %}
+        <div class="mb-12">
+            <h2 class="text-xl font-bold mb-6 text-white flex items-center">
+                <span class="w-1.5 h-6 bg-cyan-500 rounded-full mr-2"></span>Películas encontradas ({{ movies|length }})
+            </h2>
+
+            {% if movies is empty %}
+                <p class="text-gray-500 text-sm">No se encontraron películas para «{{ query }}».</p>
+            {% else %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% for item in movies %}
+                        <div class="bg-[#111625] border border-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all group flex flex-col sm:flex-row">
+                            <!-- Image container -->
+                            <div class="w-full sm:w-40 h-56 sm:h-auto bg-slate-900 flex-shrink-0 relative overflow-hidden">
+                                {% if item.imageUrl %}
+                                    <img src="{{ item.imageUrl }}" alt="{{ item.title }}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                {% else %}
+                                    <div class="h-full w-full flex items-center justify-center text-gray-700 bg-[#161d30]">
+                                        <i class="fa-solid fa-film text-4xl"></i>
+                                    </div>
+                                {% endif %}
+                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-cyan-500 text-white shadow-md">
+                                    Cine
+                                </span>
+                            </div>
+                            
+                            <!-- Content container -->
+                            <div class="p-6 flex flex-col justify-between flex-grow">
+                                <div>
+                                    <div class="flex items-start justify-between gap-2 mb-2">
+                                        <h3 class="font-extrabold text-white text-lg leading-tight">{{ item.title }}</h3>
+                                        {% if item.rating %}
+                                            <span class="text-xs text-amber-500 font-bold flex items-center whitespace-nowrap bg-amber-500/10 px-2 py-1 rounded-lg">
+                                                <i class="fa-solid fa-star mr-1"></i>{{ item.rating }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="text-xs text-gray-400 font-semibold mb-3">{{ item.genres }} &bull; {{ item.premiered }}</p>
+                                    <p class="text-xs sm:text-sm text-gray-400 line-clamp-3 leading-relaxed mb-4">{{ item.description }}</p>
+                                </div>
+                                
+                                <div class="pt-4 border-t border-gray-800 flex items-center justify-between mt-auto">
+                                    {% if saved_api_ids[item.id] is defined %}
+                                        <a href="{{ path('app_library') }}" class="px-4 py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold rounded-xl flex items-center space-x-1">
+                                            <i class="fa-solid fa-check"></i> <span>Guardado</span>
+                                        </a>
+                                    {% else %}
+                                        <form action="{{ path('app_library_add') }}" method="POST">
+                                            <input type="hidden" name="apiId" value="{{ item.id }}">
+                                            <input type="hidden" name="type" value="movie">
+                                            <input type="hidden" name="title" value="{{ item.title }}">
+                                            <input type="hidden" name="description" value="{{ item.description }}">
+                                            <input type="hidden" name="imageUrl" value="{{ item.imageUrl }}">
+                                            <button type="submit" class="px-4 py-2 bg-gray-800 hover:bg-gray-700/80 text-white text-xs font-bold rounded-xl border border-gray-700 transition-colors flex items-center space-x-1.5 cursor-pointer">
+                                                <i class="fa-solid fa-plus text-[10px]"></i> <span>Añadir a mi biblioteca</span>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <!-- Book Results -->
+    {% if type == 'all' or type == 'book' %}
+        <div class="mb-12">
+            <h2 class="text-xl font-bold mb-6 text-white flex items-center">
+                <span class="w-1.5 h-6 bg-emerald-500 rounded-full mr-2"></span>Libros encontrados ({{ books|length }})
+            </h2>
+
+            {% if books is empty %}
+                <p class="text-gray-500 text-sm">No se encontraron libros para «{{ query }}».</p>
+            {% else %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% for item in books %}
+                        <div class="bg-[#111625] border border-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all group flex flex-col sm:flex-row">
+                            <!-- Image container -->
+                            <div class="w-full sm:w-40 h-56 sm:h-auto bg-slate-900 flex-shrink-0 relative overflow-hidden">
+                                {% if item.imageUrl %}
+                                    <img src="{{ item.imageUrl }}" alt="{{ item.title }}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                {% else %}
+                                    <div class="h-full w-full flex items-center justify-center text-gray-700 bg-[#161d30]">
+                                        <i class="fa-solid fa-book-open text-4xl"></i>
+                                    </div>
+                                {% endif %}
+                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500 text-white shadow-md">
+                                    Libro
+                                </span>
+                            </div>
+                            
+                            <!-- Content container -->
+                            <div class="p-6 flex flex-col justify-between flex-grow">
+                                <div>
+                                    <h3 class="font-extrabold text-white text-lg leading-tight mb-1">{{ item.title }}</h3>
+                                    <p class="text-xs text-gray-400 font-semibold mb-3">Autor: {{ item.authors }} &bull; {{ item.publishedDate }}</p>
+                                    <p class="text-xs sm:text-sm text-gray-400 line-clamp-3 leading-relaxed mb-4">{{ item.description }}</p>
+                                </div>
+                                
+                                <div class="pt-4 border-t border-gray-800 flex items-center justify-between mt-auto">
+                                    {% if saved_api_ids[item.id] is defined %}
+                                        <a href="{{ path('app_library') }}" class="px-4 py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold rounded-xl flex items-center space-x-1">
+                                            <i class="fa-solid fa-check"></i> <span>Guardado</span>
+                                        </a>
+                                    {% else %}
+                                        <form action="{{ path('app_library_add') }}" method="POST">
+                                            <input type="hidden" name="apiId" value="{{ item.id }}">
+                                            <input type="hidden" name="type" value="book">
+                                            <input type="hidden" name="title" value="{{ item.title }}">
+                                            <input type="hidden" name="description" value="{{ item.description }}">
+                                            <input type="hidden" name="imageUrl" value="{{ item.imageUrl }}">
+                                            <button type="submit" class="px-4 py-2 bg-gray-800 hover:bg-gray-700/80 text-white text-xs font-bold rounded-xl border border-gray-700 transition-colors flex items-center space-x-1.5 cursor-pointer">
+                                                <i class="fa-solid fa-plus text-[10px]"></i> <span>Añadir a mi biblioteca</span>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+{% else %}
+    <!-- Initial Search Prompt -->
+    <div class="text-center py-16 text-gray-500 border border-dashed border-gray-800 rounded-3xl max-w-3xl mx-auto bg-gray-900/10">
+        <div class="h-16 w-16 bg-gray-900/50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-600 border border-gray-800">
+            <i class="fa-solid fa-clapperboard text-2xl"></i>
+        </div>
+        <h3 class="font-bold text-gray-400 text-lg">Busca contenido multimedia</h3>
+        <p class="text-sm mt-1 max-w-md mx-auto">
+            Introduce términos de búsqueda para encontrar películas o libros y guardarlos en tu cuenta.
+        </p>
+    </div>
+{% endif %}
+
+<script>
+    function setSearchType(type) {
+        document.getElementById('search-type').value = type;
+        document.querySelector('form').submit();
+    }
+</script>
+{% endblock %}

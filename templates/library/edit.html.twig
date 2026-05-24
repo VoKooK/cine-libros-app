@@ -1,0 +1,171 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Editar - {{ item.title }}{% endblock %}
+
+{% block body %}
+<!-- Back button -->
+<div class="mb-6">
+    <a href="{{ path('app_library') }}" class="inline-flex items-center text-sm font-semibold text-gray-400 hover:text-white transition-colors">
+        <i class="fa-solid fa-arrow-left mr-2"></i>Volver a Biblioteca
+    </a>
+</div>
+
+<!-- Header -->
+<div class="mb-10">
+    <span class="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider shadow-md mr-2
+        {% if item.type == 'movie' %}bg-cyan-500 text-white{% else %}bg-emerald-500 text-white{% endif %}">
+        {% if item.type == 'movie' %}Película{% else %}Libro{% endif %}
+    </span>
+    <h1 class="text-3xl font-extrabold text-white tracking-tight mt-3">Editar Nota y Progreso</h1>
+    <p class="text-sm text-gray-400 mt-1">Personaliza tu reseña y actualiza el estado de seguimiento para «{{ item.title }}».</p>
+</div>
+
+<!-- Two-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
+    <!-- Left Column: Item Preview (5 columns wide) -->
+    <div class="lg:col-span-5 bg-[#111625] border border-gray-800 rounded-3xl p-6 shadow-md">
+        <div class="max-w-[200px] mx-auto mb-6 rounded-2xl overflow-hidden shadow-lg bg-slate-900 border border-gray-800">
+            {% if item.imageUrl %}
+                <img src="{{ item.imageUrl }}" alt="{{ item.title }}" class="w-full h-full object-cover">
+            {% else %}
+                <div class="h-64 w-full flex items-center justify-center text-gray-700">
+                    <i class="fa-solid {% if item.type == 'movie' %}fa-film{% else %}fa-book-open{% endif %} text-5xl"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <h2 class="text-xl font-bold text-white text-center mb-2">{{ item.title }}</h2>
+        <div class="border-t border-gray-800 pt-4 mt-4">
+            <h3 class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-2">Sinopsis / Descripción:</h3>
+            <p class="text-sm text-gray-400 leading-relaxed max-h-60 overflow-y-auto pr-1">
+                {{ item.description ?: 'Sin descripción disponible.' }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Right Column: Editing Form (7 columns wide) -->
+    <div class="lg:col-span-7 bg-[#111625] border border-gray-800 rounded-3xl p-6 sm:p-8 shadow-md">
+        <form action="{{ path('app_library_edit', { id: item.id }) }}" method="POST" class="space-y-6">
+            
+            <!-- Status Field -->
+            <div>
+                <label for="status" class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
+                    Estado de Seguimiento
+                </label>
+                <div class="grid grid-cols-3 gap-3">
+                    <!-- Status 1: to_watch_read -->
+                    <label class="cursor-pointer border rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all
+                        {% if item.status == 'to_watch_read' %}
+                            border-amber-500/50 bg-amber-500/5 text-amber-500 font-bold
+                        {% else %}
+                            border-gray-800 bg-[#0c0e17] text-gray-400 hover:text-white hover:border-gray-700
+                        {% endif %}">
+                        <input type="radio" name="status" value="to_watch_read" class="sr-only" {% if item.status == 'to_watch_read' %}checked{% endif %} onclick="updateStatusStyles(this)">
+                        <i class="fa-regular fa-clock text-xl mb-1.5"></i>
+                        <span class="text-xs">Pendiente</span>
+                    </label>
+
+                    <!-- Status 2: in_progress -->
+                    <label class="cursor-pointer border rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all
+                        {% if item.status == 'in_progress' %}
+                            border-[#a855f7]/50 bg-[#a855f7]/5 text-[#c084fc] font-bold
+                        {% else %}
+                            border-gray-800 bg-[#0c0e17] text-gray-400 hover:text-white hover:border-gray-700
+                        {% endif %}">
+                        <input type="radio" name="status" value="in_progress" class="sr-only" {% if item.status == 'in_progress' %}checked{% endif %} onclick="updateStatusStyles(this)">
+                        <i class="fa-solid fa-spinner text-xl mb-1.5"></i>
+                        <span class="text-xs">En Progreso</span>
+                    </label>
+
+                    <!-- Status 3: completed -->
+                    <label class="cursor-pointer border rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all
+                        {% if item.status == 'completed' %}
+                            border-emerald-500/50 bg-emerald-500/5 text-emerald-400 font-bold
+                        {% else %}
+                            border-gray-800 bg-[#0c0e17] text-gray-400 hover:text-white hover:border-gray-700
+                        {% endif %}">
+                        <input type="radio" name="status" value="completed" class="sr-only" {% if item.status == 'completed' %}checked{% endif %} onclick="updateStatusStyles(this)">
+                        <i class="fa-solid fa-circle-check text-xl mb-1.5"></i>
+                        <span class="text-xs">Completado</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Rating Field -->
+            <div>
+                <label for="rating" class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+                    Tu Calificación
+                </label>
+                <div class="relative">
+                    <select name="rating" id="rating" class="w-full bg-[#0c0e17] border border-gray-800 text-white rounded-xl py-3 px-4 focus:outline-none focus:border-amber-500 transition-colors shadow-sm appearance-none cursor-pointer">
+                        <option value="">Sin Calificación (Pendiente)</option>
+                        <option value="1" {% if item.rating == 1 %}selected{% endif %}>⭐ Muy mala (1)</option>
+                        <option value="2" {% if item.rating == 2 %}selected{% endif %}>⭐⭐ Mala (2)</option>
+                        <option value="3" {% if item.rating == 3 %}selected{% endif %}>⭐⭐⭐ Aceptable (3)</option>
+                        <option value="4" {% if item.rating == 4 %}selected{% endif %}>⭐⭐⭐⭐ Buena (4)</option>
+                        <option value="5" {% if item.rating == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ Excelente (5)</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Field -->
+            <div>
+                <label for="notes" class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+                    Reseña / Notas Personales
+                </label>
+                <textarea name="notes" id="notes" rows="6" placeholder="Escribe tus opiniones, citas favoritas, fecha en que lo terminaste o cualquier apunte..."
+                    class="w-full bg-[#0c0e17] border border-gray-800 text-white rounded-xl py-3 px-4 focus:outline-none focus:border-amber-500 transition-colors shadow-sm leading-relaxed placeholder-gray-600">{{ item.notes }}</textarea>
+            </div>
+
+            <!-- Submit buttons -->
+            <div class="pt-4 border-t border-gray-800 flex items-center gap-4">
+                <button type="submit" class="px-6 py-3 bg-gradient-to-r from-amber-500 to-rose-600 hover:opacity-90 text-white font-bold rounded-xl shadow-lg shadow-amber-500/15 cursor-pointer">
+                    Guardar Cambios
+                </button>
+                <a href="{{ path('app_library') }}" class="px-6 py-3 bg-gray-850 hover:bg-gray-800 text-gray-400 hover:text-white font-semibold rounded-xl transition-colors">
+                    Cancelar
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+<script>
+    function updateStatusStyles(selectedRadio) {
+        // Quick visual updates for radio selections
+        const container = selectedRadio.closest('.grid');
+        const labels = container.querySelectorAll('label');
+        
+        labels.forEach(label => {
+            const input = label.querySelector('input');
+            const val = input.value;
+            
+            // Remove active classes
+            label.classList.remove('border-amber-500/50', 'bg-amber-500/5', 'text-amber-500', 'font-bold');
+            label.classList.remove('border-[#a855f7]/50', 'bg-[#a855f7]/5', 'text-[#c084fc]', 'font-bold');
+            label.classList.remove('border-emerald-500/50', 'bg-emerald-500/5', 'text-emerald-400', 'font-bold');
+            
+            // Add inactive classes
+            label.classList.add('border-gray-800', 'bg-[#0c0e17]', 'text-gray-400');
+            
+            if (input.checked) {
+                label.classList.remove('border-gray-800', 'bg-[#0c0e17]', 'text-gray-400');
+                
+                if (val === 'to_watch_read') {
+                    label.classList.add('border-amber-500/50', 'bg-amber-500/5', 'text-amber-500', 'font-bold');
+                } else if (val === 'in_progress') {
+                    label.classList.add('border-[#a855f7]/50', 'bg-[#a855f7]/5', 'text-[#c084fc]', 'font-bold');
+                } else if (val === 'completed') {
+                    label.classList.add('border-emerald-500/50', 'bg-emerald-500/5', 'text-emerald-400', 'font-bold');
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

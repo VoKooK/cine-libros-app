@@ -1,24 +1,110 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}CineLibros - Tu Biblioteca Personal{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🎬</text></svg>">
+        
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        
+        <!-- FontAwesome for icons -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+        <style>
+            body {
+                font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+            }
+        </style>
+
         {% block stylesheets %}
+            {{ encore_entry_link_tags('app') }}
         {% endblock %}
 
         {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
+            {{ encore_entry_script_tags('app') }}
         {% endblock %}
-
-        {% set frankenphpHotReload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphpHotReload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphpHotReload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
     </head>
-    <body>
-        {% block body %}{% endblock %}
+    <body class="bg-[#0b0f19] text-gray-100 min-h-screen flex flex-col selection:bg-amber-500 selection:text-black">
+        
+        <!-- Premium Navigation Header -->
+        <header class="sticky top-0 z-50 backdrop-blur-md bg-[#0b0f19]/80 border-b border-gray-800/80">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <!-- Logo -->
+                <a href="{{ path('app_home') }}" class="flex items-center space-x-2 group">
+                    <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-600 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300">
+                        <i class="fa-solid fa-clapperboard text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent group-hover:opacity-90 transition-opacity">
+                        Cine<span class="text-amber-500">Libros</span>
+                    </span>
+                </a>
+
+                <!-- Nav Links -->
+                <div class="flex items-center space-x-1 sm:space-x-4">
+                    <a href="{{ path('app_home') }}" class="px-3 py-2 rounded-lg text-sm font-semibold transition-all hover:bg-gray-800/50 {% if app.request.attributes.get('_route') == 'app_home' %}text-amber-500 bg-amber-500/10{% else %}text-gray-300 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-chart-pie mr-1.5"></i>Inicio
+                    </a>
+                    <a href="{{ path('app_search') }}" class="px-3 py-2 rounded-lg text-sm font-semibold transition-all hover:bg-gray-800/50 {% if app.request.attributes.get('_route') == 'app_search' %}text-amber-500 bg-amber-500/10{% else %}text-gray-300 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-magnifying-glass mr-1.5"></i>Buscar
+                    </a>
+                    <a href="{{ path('app_library') }}" class="px-3 py-2 rounded-lg text-sm font-semibold transition-all hover:bg-gray-800/50 {% if app.request.attributes.get('_route') == 'app_library' or app.request.attributes.get('_route') starts with 'app_library_edit' %}text-amber-500 bg-amber-500/10{% else %}text-gray-300 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-bookmark mr-1.5"></i>Mi Biblioteca
+                    </a>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Flash Alerts -->
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="mb-6 p-4 rounded-xl border flex items-center justify-between shadow-lg transition-all
+                        {% if label == 'success' %}
+                            bg-emerald-500/10 border-emerald-500/30 text-emerald-400
+                        {% elseif label == 'error' %}
+                            bg-rose-500/10 border-rose-500/30 text-rose-400
+                        {% elseif label == 'info' %}
+                            bg-amber-500/10 border-amber-500/30 text-amber-400
+                        {% else %}
+                            bg-gray-800 border-gray-700 text-gray-300
+                        {% endif %}">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-lg">
+                                {% if label == 'success' %}
+                                    <i class="fa-solid fa-circle-check"></i>
+                                {% elseif label == 'error' %}
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-info"></i>
+                                {% endif %}
+                            </span>
+                            <span class="text-sm font-medium">{{ message }}</span>
+                        </div>
+                        <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-white transition-colors cursor-pointer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-gray-800 bg-[#070a12]/80 py-6 mt-12 text-center text-sm text-gray-500">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p>&copy; 2026 CineLibros. Desarrollado con Symfony, Doctrine & Tailwind CSS.</p>
+                <div class="flex space-x-4">
+                    <a href="https://api.tvmaze.com" target="_blank" class="hover:text-amber-500 transition-colors">TVmaze API</a>
+                    <a href="https://developers.google.com/books" target="_blank" class="hover:text-amber-500 transition-colors">Google Books API</a>
+                </div>
+            </div>
+        </footer>
+
     </body>
 </html>
