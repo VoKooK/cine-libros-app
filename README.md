@@ -44,9 +44,9 @@ npm install
 ```
 
 ### 3. Configurar las variables de entorno
-Crea un archivo `.env.local` en la raíz del proyecto para definir tu conexión a la base de datos (por ejemplo, con XAMPP):
+Crea un archivo `.env.local` en la raíz del proyecto para definir tu conexión a la base de datos:
 ```ini
-DATABASE_URL="mysql://root:@127.0.0.1:3306/cine_libros?serverVersion=8.0.32&charset=utf8mb4"
+DATABASE_URL="mysql://tu_usuario:tu_contraseña@127.0.0.1:3306/tu_base_de_datos?serverVersion=8.0.32&charset=utf8mb4"
 ```
 
 ### 4. Crear la Base de Datos y las Tablas
